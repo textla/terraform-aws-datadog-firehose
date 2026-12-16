@@ -106,3 +106,9 @@ variable "s3_access_logs_retention_days" {
   type        = number
   default     = 1
 }
+
+variable "firehose_error_log_retention_days" {
+  description = "CloudWatch Firehose error log retention in days"
+  type        = number
+  default     = 14
+}

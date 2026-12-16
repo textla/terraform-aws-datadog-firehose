@@ -66,6 +66,8 @@ resource "aws_cloudwatch_log_subscription_filter" "datadog_subscription" {
 | [aws_iam_role.firehose_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role.logs_producer_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role.metrics_producer_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy.firehose_logs_delivery](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
+| [aws_iam_role_policy.firehose_metrics_delivery](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.logs_producer_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.metrics_producer_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_kms_key.failed_access](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key) | resource |
@@ -79,6 +81,8 @@ resource "aws_cloudwatch_log_subscription_filter" "datadog_subscription" {
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
 | [aws_iam_policy_document.failed_access](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.failed_access_bucket](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
+| [aws_iam_policy_document.firehose_logs_delivery](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
+| [aws_iam_policy_document.firehose_metrics_delivery](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.firehose_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.logs_producer_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.logs_producer_role_assume](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
@@ -94,6 +98,7 @@ resource "aws_cloudwatch_log_subscription_filter" "datadog_subscription" {
 | <a name="input_datadog_access_key"></a> [datadog\_access\_key](#input\_datadog\_access\_key) | DataDog access key | `string` | n/a | yes |
 | <a name="input_datadog_logs_endpoint"></a> [datadog\_logs\_endpoint](#input\_datadog\_logs\_endpoint) | DataDog endpoint | `string` | n/a | yes |
 | <a name="input_datadog_metrics_endpoint"></a> [datadog\_metrics\_endpoint](#input\_datadog\_metrics\_endpoint) | DataDog endpoint | `string` | n/a | yes |
+| <a name="input_firehose_error_log_retention_days"></a> [firehose\_error\_log\_retention\_days](#input\_firehose\_error\_log\_retention\_days) | CloudWatch Firehose error log retention in days | `number` | `14` | no |
 | <a name="input_firehose_logs"></a> [firehose\_logs](#input\_firehose\_logs) | Firehose Logs Enabled | `bool` | `true` | no |
 | <a name="input_firehose_logs_buffering_interval"></a> [firehose\_logs\_buffering\_interval](#input\_firehose\_logs\_buffering\_interval) | Firehose Buffering Interval | `number` | `60` | no |
 | <a name="input_firehose_logs_buffering_size"></a> [firehose\_logs\_buffering\_size](#input\_firehose\_logs\_buffering\_size) | Firehose Buffering Size | `number` | `4` | no |

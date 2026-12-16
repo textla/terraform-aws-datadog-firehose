@@ -20,6 +20,18 @@ data "aws_iam_policy_document" "stream" {
   }
 }
 
+# Firehose delivery errors only; AWS-managed encryption is enough for these.
+# trivy:ignore:AVD-AWS-0017
+resource "aws_cloudwatch_log_group" "firehose_errors" {
+  name              = "/aws/kinesisfirehose/${var.name}"
+  retention_in_days = var.error_log_retention_days
+}
+
+resource "aws_cloudwatch_log_stream" "firehose_errors" {
+  name           = "HttpEndpointDelivery"
+  log_group_name = aws_cloudwatch_log_group.firehose_errors.name
+}
+
 resource "aws_kinesis_firehose_delivery_stream" "kinesis_firehose_stream_logs" {
   name        = var.name
   destination = "http_endpoint"
@@ -46,6 +58,12 @@ resource "aws_kinesis_firehose_delivery_stream" "kinesis_firehose_stream_logs" {
 
     request_configuration {
       content_encoding = var.content_encoding
+    }
+
+    cloudwatch_logging_options {
+      enabled         = true
+      log_group_name  = aws_cloudwatch_log_group.firehose_errors.name
+      log_stream_name = aws_cloudwatch_log_stream.firehose_errors.name
     }
   }
 }
