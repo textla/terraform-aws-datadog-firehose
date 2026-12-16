@@ -32,6 +32,18 @@ data "aws_iam_policy_document" "logs_producer_role" {
       module.firehose_logs[0].firehose_delivery_stream_arn
     ]
   }
+
+  # Direct PUTs to a stream encrypted with a customer-managed key are rejected
+  # unless the caller can use the key.
+  statement {
+    actions = [
+      "kms:Decrypt",
+      "kms:GenerateDataKey"
+    ]
+    resources = [
+      module.firehose_logs[0].stream_kms_key_arn
+    ]
+  }
 }
 
 data "aws_iam_policy_document" "logs_producer_role_assume" {
@@ -72,6 +84,18 @@ data "aws_iam_policy_document" "metrics_producer_role" {
       module.firehose_metrics[0].firehose_delivery_stream_arn
     ]
   }
+
+  # CloudWatch metric streams write with Direct PUT, so they need the same
+  # customer-managed-key permissions as any other producer.
+  statement {
+    actions = [
+      "kms:Decrypt",
+      "kms:GenerateDataKey"
+    ]
+    resources = [
+      module.firehose_metrics[0].stream_kms_key_arn
+    ]
+  }
 }
 
 data "aws_iam_policy_document" "metrics_producer_role_assume" {
@@ -97,6 +121,86 @@ resource "aws_iam_role_policy" "metrics_producer_role" {
   name   = "${var.name}-metrics-producer-role"
   role   = aws_iam_role.metrics_producer_role[0].name
   policy = data.aws_iam_policy_document.metrics_producer_role[0].json
+}
+
+# Firehose's own service role writes failed records to the backup bucket and
+# delivery errors to CloudWatch Logs.
+data "aws_iam_policy_document" "firehose_logs_delivery" {
+  count = var.firehose_logs ? 1 : 0
+
+  statement {
+    actions = [
+      "s3:AbortMultipartUpload",
+      "s3:GetBucketLocation",
+      "s3:GetObject",
+      "s3:ListBucket",
+      "s3:ListBucketMultipartUploads",
+      "s3:PutObject"
+    ]
+    resources = [
+      module.firehose_logs[0].failed_bucket_arn,
+      "${module.firehose_logs[0].failed_bucket_arn}/*"
+    ]
+  }
+
+  statement {
+    actions = [
+      "kms:Decrypt",
+      "kms:GenerateDataKey"
+    ]
+    resources = [module.firehose_logs[0].failed_kms_key_arn]
+  }
+
+  statement {
+    actions   = ["logs:PutLogEvents"]
+    resources = [module.firehose_logs[0].error_log_stream_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "firehose_logs_delivery" {
+  count  = var.firehose_logs ? 1 : 0
+  name   = "${var.name}-logs-delivery-role"
+  role   = aws_iam_role.firehose_role.name
+  policy = data.aws_iam_policy_document.firehose_logs_delivery[0].json
+}
+
+data "aws_iam_policy_document" "firehose_metrics_delivery" {
+  count = var.firehose_metrics ? 1 : 0
+
+  statement {
+    actions = [
+      "s3:AbortMultipartUpload",
+      "s3:GetBucketLocation",
+      "s3:GetObject",
+      "s3:ListBucket",
+      "s3:ListBucketMultipartUploads",
+      "s3:PutObject"
+    ]
+    resources = [
+      module.firehose_metrics[0].failed_bucket_arn,
+      "${module.firehose_metrics[0].failed_bucket_arn}/*"
+    ]
+  }
+
+  statement {
+    actions = [
+      "kms:Decrypt",
+      "kms:GenerateDataKey"
+    ]
+    resources = [module.firehose_metrics[0].failed_kms_key_arn]
+  }
+
+  statement {
+    actions   = ["logs:PutLogEvents"]
+    resources = [module.firehose_metrics[0].error_log_stream_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "firehose_metrics_delivery" {
+  count  = var.firehose_metrics ? 1 : 0
+  name   = "${var.name}-metrics-delivery-role"
+  role   = aws_iam_role.firehose_role.name
+  policy = data.aws_iam_policy_document.firehose_metrics_delivery[0].json
 }
 
 data "aws_caller_identity" "current" {}
@@ -223,7 +327,8 @@ module "firehose_logs" {
 
   role_arn = aws_iam_role.firehose_role.arn
 
-  s3_retention_days = var.s3_logs_failed_retention_days
+  s3_retention_days        = var.s3_logs_failed_retention_days
+  error_log_retention_days = var.firehose_error_log_retention_days
 }
 
 module "firehose_metrics" {
@@ -240,6 +345,8 @@ module "firehose_metrics" {
   buffering_size     = var.firehose_metrics_buffering_size
   content_encoding   = var.content_encoding
 
-  role_arn          = aws_iam_role.firehose_role.arn
-  s3_retention_days = var.s3_metrics_failed_retention_days
+  role_arn = aws_iam_role.firehose_role.arn
+
+  s3_retention_days        = var.s3_metrics_failed_retention_days
+  error_log_retention_days = var.firehose_error_log_retention_days
 }
