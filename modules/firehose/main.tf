@@ -23,9 +23,9 @@ data "aws_iam_policy_document" "stream" {
 # Firehose delivery errors only; AWS-managed encryption is enough for these.
 # trivy:ignore:AVD-AWS-0017
 resource "aws_cloudwatch_log_group" "firehose_errors" {
-  # The console's default is /aws/kinesisfirehose/<stream name>; use a distinct
-  # group so enabling logging there before this module cannot block adoption.
-  name              = "/aws/kinesisfirehose/${var.name}-errors"
+  # The console's default is /aws/kinesisfirehose/<stream name>. Stream names
+  # cannot contain slashes, so this nested group can never be that default.
+  name              = "/aws/kinesisfirehose/${var.name}/delivery"
   retention_in_days = var.error_log_retention_days
 }
 
