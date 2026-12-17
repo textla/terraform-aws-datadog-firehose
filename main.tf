@@ -155,6 +155,25 @@ data "aws_iam_policy_document" "firehose_logs_delivery" {
     actions   = ["logs:PutLogEvents"]
     resources = [module.firehose_logs[0].error_log_stream_arn]
   }
+
+  # The error log group is encrypted with the stream's key, so the caller of
+  # PutLogEvents needs KMS access to it through CloudWatch Logs as well.
+  statement {
+    actions = [
+      "kms:Encrypt",
+      "kms:ReEncrypt*",
+      "kms:Decrypt",
+      "kms:GenerateDataKey*",
+      "kms:Describe*"
+    ]
+    resources = [module.firehose_logs[0].stream_kms_key_arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["logs.${data.aws_region.current.name}.amazonaws.com"]
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "firehose_logs_delivery" {
@@ -193,6 +212,25 @@ data "aws_iam_policy_document" "firehose_metrics_delivery" {
   statement {
     actions   = ["logs:PutLogEvents"]
     resources = [module.firehose_metrics[0].error_log_stream_arn]
+  }
+
+  # The error log group is encrypted with the stream's key, so the caller of
+  # PutLogEvents needs KMS access to it through CloudWatch Logs as well.
+  statement {
+    actions = [
+      "kms:Encrypt",
+      "kms:ReEncrypt*",
+      "kms:Decrypt",
+      "kms:GenerateDataKey*",
+      "kms:Describe*"
+    ]
+    resources = [module.firehose_metrics[0].stream_kms_key_arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["logs.${data.aws_region.current.name}.amazonaws.com"]
+    }
   }
 }
 
