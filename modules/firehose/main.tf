@@ -1,5 +1,13 @@
 data "aws_caller_identity" "current" {}
 
+data "aws_partition" "current" {}
+
+data "aws_region" "current" {}
+
+locals {
+  error_log_group_name = "/aws/kinesisfirehose/${var.name}/delivery"
+}
+
 resource "aws_kms_key" "stream" {
   description         = "${var.name}-stream"
   enable_key_rotation = true
@@ -18,15 +26,45 @@ data "aws_iam_policy_document" "stream" {
     actions   = ["kms:*"]
     resources = ["*"]
   }
+
+  # CloudWatch Logs encrypts this stream's error log group with the same key,
+  # and only that group (encryption context bound to its ARN).
+  statement {
+    sid = "CloudWatchLogsErrorLogGroup"
+
+    principals {
+      type        = "Service"
+      identifiers = ["logs.${data.aws_region.current.name}.amazonaws.com"]
+    }
+
+    actions = [
+      "kms:Encrypt*",
+      "kms:Decrypt*",
+      "kms:ReEncrypt*",
+      "kms:GenerateDataKey*",
+      "kms:Describe*",
+    ]
+    resources = ["*"]
+
+    condition {
+      test     = "ArnEquals"
+      variable = "kms:EncryptionContext:aws:logs:arn"
+      values   = ["arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:${local.error_log_group_name}"]
+    }
+  }
 }
 
-# Firehose delivery errors only; AWS-managed encryption is enough for these.
-# trivy:ignore:AVD-AWS-0017
+# Firehose delivery errors. Encrypted with the stream's key and kept a year by
+# default, so the group meets the log retention and encryption checks
+# (Prowler cloudwatch_log_group_kms_encryption_enabled and
+# cloudwatch_log_group_retention_policy_specific_days_enabled) without each
+# caller setting them.
 resource "aws_cloudwatch_log_group" "firehose_errors" {
   # The console's default is /aws/kinesisfirehose/<stream name>. Stream names
   # cannot contain slashes, so this nested group can never be that default.
-  name              = "/aws/kinesisfirehose/${var.name}/delivery"
+  name              = local.error_log_group_name
   retention_in_days = var.error_log_retention_days
+  kms_key_id        = aws_kms_key.stream.arn
 }
 
 resource "aws_cloudwatch_log_stream" "firehose_errors" {
