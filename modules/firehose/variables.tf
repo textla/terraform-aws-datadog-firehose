@@ -51,5 +51,5 @@ variable "s3_retention_days" {
 variable "error_log_retention_days" {
   description = "CloudWatch error log retention in days"
   type        = number
-  default     = 14
+  default     = 365
 }

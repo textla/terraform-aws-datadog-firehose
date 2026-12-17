@@ -38,6 +38,8 @@ No modules.
 | [aws_iam_policy_document.failed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.failed_bucket](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.stream](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
+| [aws_partition.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/partition) | data source |
+| [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
 
 ## Inputs
 
@@ -48,7 +50,7 @@ No modules.
 | <a name="input_content_encoding"></a> [content\_encoding](#input\_content\_encoding) | Firehose Content Encoding | `string` | `"GZIP"` | no |
 | <a name="input_datadog_access_key"></a> [datadog\_access\_key](#input\_datadog\_access\_key) | DataDog access key | `string` | n/a | yes |
 | <a name="input_datadog_endpoint"></a> [datadog\_endpoint](#input\_datadog\_endpoint) | DataDog endpoint | `string` | n/a | yes |
-| <a name="input_error_log_retention_days"></a> [error\_log\_retention\_days](#input\_error\_log\_retention\_days) | CloudWatch error log retention in days | `number` | `14` | no |
+| <a name="input_error_log_retention_days"></a> [error\_log\_retention\_days](#input\_error\_log\_retention\_days) | CloudWatch error log retention in days | `number` | `365` | no |
 | <a name="input_name"></a> [name](#input\_name) | Name | `string` | n/a | yes |
 | <a name="input_role_arn"></a> [role\_arn](#input\_role\_arn) | Firehose Role ARN | `string` | `null` | no |
 | <a name="input_s3_access_log_bucket"></a> [s3\_access\_log\_bucket](#input\_s3\_access\_log\_bucket) | S3 Access Log Bucket ID | `string` | n/a | yes |
